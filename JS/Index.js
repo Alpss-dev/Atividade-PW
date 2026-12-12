@@ -105,9 +105,29 @@ function mostrarContatos() {
 
         });
 
-        card.appendChild(titulo);
-        card.appendChild(telefone);
-        card.appendChild(botaoEditar);
+        
+            card.appendChild(titulo);
+            card.appendChild(telefone);
+            card.appendChild(botaoEditar);
+
+            // Criar botão excluir
+            const botaoExcluir = document.createElement("button");
+
+            botaoExcluir.textContent = "Excluir";
+
+            botaoExcluir.classList.add(
+                "btn",
+                "btn-danger",
+                "btn-sm",
+                "ms-2"
+            );
+
+            // Detectar clique no botão
+            botaoExcluir.addEventListener("click", function() {
+        excluirContato(indice);
+});
+
+        card.appendChild(botaoExcluir);
 
         coluna.appendChild(card);
 
@@ -157,3 +177,43 @@ botaoCancelar.addEventListener("click", function() {
     botaoCancelar.hidden = true;
 
 });
+
+// Excluir contato
+function excluirContato(indice) {
+
+    // Confirmar exclusão
+    const confirmar = confirm(
+        "Tem certeza que deseja excluir este contato?"
+    );
+
+    if (confirmar) {
+
+        // Remover contato do vetor
+        contatos.splice(indice, 1);
+
+        // Verificar se o contato excluído estava sendo editado
+        if (indiceEmEdicao === indice) {
+
+            formulario.reset();
+
+            indiceEmEdicao = null;
+
+            botaoEnviar.textContent = "Adicionar";
+
+            botaoCancelar.hidden = true;
+
+        } else if (indiceEmEdicao !== null && indice < indiceEmEdicao) {
+
+            indiceEmEdicao--;
+
+        }
+
+        // Atualizar os cards
+        mostrarContatos();
+
+        alert("Contato excluído com sucesso!");
+
+    }
+
+}
+

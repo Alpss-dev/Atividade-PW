@@ -3,8 +3,16 @@ const formulario = document.querySelector("#formContato");
 const listaContatos = document.querySelector("#listaContatos");
 const mensagemVazia = document.querySelector("#mensagemVazia");
 
+const botaoEnviar = document.querySelector("#btnEnviar");
+const botaoCancelar = document.querySelector("#btnCancelar");
+
 const contatos = [];
 
+// Guarda a posição do contato que está sendo editado
+let indiceEmEdicao = null;
+
+
+// Cadastrar ou atualizar contato
 formulario.addEventListener("submit", function(event) {
 
     event.preventDefault();
@@ -12,32 +20,55 @@ formulario.addEventListener("submit", function(event) {
     const nome = document.querySelector("#nome").value.trim();
     const numero = document.querySelector("#numero").value.trim();
 
-
+    // Validar nome
     if (!/^[A-Za-zÀ-ÿ\s]+$/.test(nome)) {
         alert("Digite um nome válido.");
         return;
     }
 
+    // Remover caracteres que não sejam números
+    const numeroLimpo = numero.replace(/\D/g, "");
 
-    if (!/^\d{10,11}$/.test(numero)) {
-        alert("Digite um telefone válido, usando apenas números (10 a 11 dígitos).");
+    // Validar telefone
+    if (!/^\d{10,11}$/.test(numeroLimpo)) {
+        alert("O telefone deve possuir 10 ou 11 dígitos.");
         return;
     }
 
-  
     const contato = {
         nome: nome,
-        numero: numero
+        numero: numeroLimpo
     };
 
-    contatos.push(contato);
+    // Verificar se está editando ou cadastrando
+    if (indiceEmEdicao !== null) {
 
+        contatos[indiceEmEdicao] = contato;
+
+        alert("Contato atualizado com sucesso!");
+
+    } else {
+
+        contatos.push(contato);
+
+        alert("Contato adicionado com sucesso!");
+
+    }
+
+    // Finalizar operação
     mostrarContatos();
 
     formulario.reset();
 
+    indiceEmEdicao = null;
+
+    botaoEnviar.textContent = "Adicionar";
+    botaoCancelar.hidden = true;
+
 });
 
+
+// Mostrar os contatos
 function mostrarContatos() {
 
     listaContatos.innerHTML = "";
@@ -49,7 +80,7 @@ function mostrarContatos() {
 
     mensagemVazia.style.display = "none";
 
-    contatos.forEach(function(contato) {
+    contatos.forEach(function(contato, indice) {
 
         const coluna = document.createElement("div");
         coluna.classList.add("col-12", "col-sm-6", "col-md-4");
@@ -63,8 +94,20 @@ function mostrarContatos() {
         const telefone = document.createElement("p");
         telefone.textContent = "Telefone: " + contato.numero;
 
+        // Botão editar
+        const botaoEditar = document.createElement("button");
+        botaoEditar.textContent = "Editar";
+        botaoEditar.classList.add("btn", "btn-primary", "btn-sm");
+
+        botaoEditar.addEventListener("click", function() {
+
+            editarContato(indice);
+
+        });
+
         card.appendChild(titulo);
         card.appendChild(telefone);
+        card.appendChild(botaoEditar);
 
         coluna.appendChild(card);
 
@@ -73,3 +116,44 @@ function mostrarContatos() {
     });
 
 }
+
+
+// Editar contato
+function editarContato(indice) {
+
+    const contato = contatos[indice];
+
+    // Preencher os campos com os dados atuais
+    document.querySelector("#nome").value = contato.nome;
+    document.querySelector("#numero").value = contato.numero;
+
+    // Guardar qual contato está sendo editado
+    indiceEmEdicao = indice;
+
+    // Alterar o botão principal
+    botaoEnviar.textContent = "Salvar alterações";
+
+    // Mostrar botão cancelar
+    botaoCancelar.hidden = false;
+
+    // Levar o usuário até o formulário
+    formulario.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+}
+
+
+// Cancelar edição
+botaoCancelar.addEventListener("click", function() {
+
+    formulario.reset();
+
+    indiceEmEdicao = null;
+
+    botaoEnviar.textContent = "Adicionar";
+
+    botaoCancelar.hidden = true;
+
+});
